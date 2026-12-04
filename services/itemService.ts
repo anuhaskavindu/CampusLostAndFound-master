@@ -17,7 +17,7 @@ export type ItemStatus = "lost" | "found";
 export interface ItemInput {
     title: string;
     location: string;
-    constact: string;
+    contact: string;
     status: ItemStatus;
 }
 export interface LostFoundItem extends ItemInput {
@@ -30,12 +30,12 @@ const itemsCollectionRef = collection(db, COLLECTION_NAME);
 export const addItem = async({
 title,
 location,
-constact,
+contact,
 status,}: ItemInput): Promise<string> => {
     const docRef = await addDoc(itemsCollectionRef, {
         title : title.trim(),
         location: location.trim(),
-        constact: constact.trim(),
+        contact: contact.trim(),
         status:status || "lost",
         createdAt: serverTimestamp(),
     });
@@ -50,10 +50,24 @@ export const subscribeToItems = (
     return onSnapshot(
         q,
         (snapshot) => {
-            const itemsList: LostFoundItem[] = snapshot.docs.map((itemDoc) => ({
-                id: itemDoc.id,
-                ...(itemDoc.data() as Omit<LostFoundItem, "id">),
-            }));
+            const itemsList: LostFoundItem[] = snapshot.docs.map((itemDoc) => {
+                const data = itemDoc.data() as {
+                    title: string;
+                    location: string;
+                    contact?: string;
+                    constact?: string;
+                    status: ItemStatus;
+                    createdAt?: Timestamp | null;
+                };
+                return {
+                    id: itemDoc.id,
+                    title: data.title,
+                    location: data.location,
+                    contact: data.contact ?? data.constact ?? "",
+                    status: data.status,
+                    createdAt: data.createdAt,
+                };
+            });
             onData(itemsList);
         },
         (error) => {
