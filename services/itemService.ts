@@ -4,13 +4,12 @@ import {
     deleteDoc,
     doc,
     onSnapshot,
-    or,
     orderBy,
     query,
     serverTimestamp,
     Timestamp,
     Unsubscribe,
-    updateDoc,
+    updateDoc
 } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
 
@@ -62,3 +61,16 @@ export const subscribeToItems = (
         },
     );
 };
+export const toggleItemStatus = async (
+    id: string,
+     currentStatus: ItemStatus):
+      Promise<void> => {
+        const itemDocRef = doc(db, COLLECTION_NAME, id);
+        const newStatus: ItemStatus = currentStatus === "lost" ? "found" : "lost";
+        await updateDoc(itemDocRef, { status: newStatus });
+    };
+
+export const deleteItem = async (id: string): Promise<void> => {
+    const itemDocRef = doc(db, COLLECTION_NAME, id);
+    await deleteDoc(itemDocRef);
+}
